@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>💖 Date Proposal</title>
+<title>💖 Interactive Date Proposal</title>
 
 <style>
   body {
@@ -39,12 +39,17 @@
     border: none;
     border-radius: 12px;
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.2s;
     font-size: 15px;
   }
 
   button:hover {
     transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  button:active {
+    transform: scale(0.95);
   }
 
   .yes { background: hotpink; color: white; }
@@ -54,6 +59,11 @@
 
   .hidden { display: none; }
 
+  .selected {
+    background: hotpink !important;
+    color: white;
+  }
+
   input {
     padding: 10px;
     width: 90%;
@@ -61,10 +71,16 @@
     border: 1px solid #ccc;
   }
 
-  .selected {
-    background: hotpink !important;
+  /* 💔 NO button small & cute */
+  #noBtn {
+    padding: 6px 10px;
+    font-size: 12px;
+    width: auto;
+    border-radius: 8px;
+    background: #ff4d6d;
     color: white;
-    transform: scale(1.05);
+    border: none;
+    cursor: pointer;
   }
 
   /* Hearts */
@@ -100,16 +116,21 @@
 <!-- STEP 1 -->
 <div class="card" id="step1">
   <h2>💌 Will you go on a date with me?</h2>
-  <button class="yes" onclick="nextStep(2); startHearts();">YES 💖</button>
+
+  <button class="yes" onclick="nextStep(2); startHearts();">
+    YES 💖
+  </button>
+
+  <button id="noBtn">NO 💔</button>
 </div>
 
 <!-- STEP 2 -->
 <div class="card hidden" id="step2">
   <h2>📍 Choose Spot</h2>
 
-  <button class="option" onclick="selectSpot(this, 'Beach 🌊')">Beach 🌊</button>
-  <button class="option" onclick="selectSpot(this, 'Cafe ☕')">Cafe ☕</button>
-  <button class="option" onclick="selectSpot(this, 'Park 🌳')">Park 🌳</button>
+  <button class="option" onclick="selectSpot(this,'Beach 🌊')">Beach 🌊</button>
+  <button class="option" onclick="selectSpot(this,'Cafe ☕')">Cafe ☕</button>
+  <button class="option" onclick="selectSpot(this,'Park 🌳')">Park 🌳</button>
 
   <button class="next" onclick="nextStep(3)">Next ➡️</button>
   <button class="back" onclick="nextStep(1)">Back ⬅️</button>
@@ -119,9 +140,9 @@
 <div class="card hidden" id="step3">
   <h2>🍕 What to Eat?</h2>
 
-  <button class="option" onclick="selectFood(this, 'Pizza 🍕')">Pizza 🍕</button>
-  <button class="option" onclick="selectFood(this, 'Burger 🍔')">Burger 🍔</button>
-  <button class="option" onclick="selectFood(this, 'Ice Cream 🍦')">Ice Cream 🍦</button>
+  <button class="option" onclick="selectFood(this,'Pizza 🍕')">Pizza 🍕</button>
+  <button class="option" onclick="selectFood(this,'Burger 🍔')">Burger 🍔</button>
+  <button class="option" onclick="selectFood(this,'Ice Cream 🍦')">Ice Cream 🍦</button>
 
   <button class="next" onclick="nextStep(4)">Next ➡️</button>
   <button class="back" onclick="nextStep(2)">Back ⬅️</button>
@@ -143,6 +164,7 @@
 <div class="card hidden" id="final">
   <h2>💖 It’s a Date!</h2>
   <p id="result"></p>
+
   <button class="yes" onclick="location.reload()">Start Again 🔁</button>
 </div>
 
@@ -150,29 +172,37 @@
 let spot = "";
 let food = "";
 
+/* runaway NO button */
+document.getElementById("noBtn").addEventListener("mouseover", function () {
+  this.style.position = "absolute";
+  this.style.top = Math.random() * 80 + "%";
+  this.style.left = Math.random() * 80 + "%";
+});
+
+/* navigation */
 function nextStep(step) {
   document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
   document.getElementById("step" + step).classList.remove("hidden");
 }
 
-/* Selection */
-function selectSpot(btn, value) {
+/* selection */
+function selectSpot(btn,value){
   spot = value;
-  document.querySelectorAll("#step2 .option").forEach(b => b.classList.remove("selected"));
+  document.querySelectorAll("#step2 .option").forEach(b=>b.classList.remove("selected"));
   btn.classList.add("selected");
 }
 
-function selectFood(btn, value) {
+function selectFood(btn,value){
   food = value;
-  document.querySelectorAll("#step3 .option").forEach(b => b.classList.remove("selected"));
+  document.querySelectorAll("#step3 .option").forEach(b=>b.classList.remove("selected"));
   btn.classList.add("selected");
 }
 
-/* Final Page */
-function showFinal() {
+/* final */
+function showFinal(){
   let date = document.getElementById("dateInput").value;
 
-  if(!date) {
+  if(!date){
     alert("Pick a date 💖");
     return;
   }
@@ -181,35 +211,32 @@ function showFinal() {
   document.getElementById("final").classList.remove("hidden");
 
   document.getElementById("result").innerHTML =
-    `📍 Spot: ${spot}<br>🍽️ Food: ${food}<br>📅 Date: ${date}`;
+    `📍 ${spot}<br>🍽️ ${food}<br>📅 ${date}`;
 
-  startConfetti();
+  confetti();
 }
 
-/* Hearts */
-function startHearts() {
-  setInterval(() => {
-    let heart = document.createElement("div");
-    heart.classList.add("heart");
-    heart.innerHTML = "💖";
-    heart.style.left = Math.random() * 100 + "vw";
-    heart.style.fontSize = Math.random() * 20 + 10 + "px";
-    document.body.appendChild(heart);
-
-    setTimeout(() => heart.remove(), 5000);
-  }, 300);
+/* hearts */
+function startHearts(){
+  setInterval(()=>{
+    let h=document.createElement("div");
+    h.classList.add("heart");
+    h.innerHTML="💖";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),5000);
+  },300);
 }
 
-/* Confetti */
-function startConfetti() {
-  for(let i=0; i<80; i++) {
-    let confetti = document.createElement("div");
-    confetti.classList.add("confetti");
-    confetti.style.left = Math.random() * 100 + "vw";
-    confetti.style.background = ["red","blue","yellow","pink","green"][Math.floor(Math.random()*5)];
-    document.body.appendChild(confetti);
-
-    setTimeout(() => confetti.remove(), 3000);
+/* confetti */
+function confetti(){
+  for(let i=0;i<80;i++){
+    let c=document.createElement("div");
+    c.classList.add("confetti");
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=["red","blue","yellow","pink","green"][Math.floor(Math.random()*5)];
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
   }
 }
 </script>
